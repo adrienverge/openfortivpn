@@ -199,16 +199,18 @@ static int process_request(int new_socket, char *id)
 		return -1;
 	}
 
-	strncpy(id, id_start, MAX_SAML_SESSION_ID_LENGTH);
-	id[MAX_SAML_SESSION_ID_LENGTH] = 0; // Arrays in the structs are one byte extra
-
+	// Check the id before it is copied: a rejected id must never be left in
+	// the configuration, where a later check for "an id was received" finds it.
 	for (int i = 0; i < id_length; i++) {
-		if (isalnum(id[i]) || id[i] == '-')
+		if (isalnum((unsigned char)id_start[i]) || id_start[i] == '-')
 			continue;
 		log_error("Invalid id format\n");
 		send_status_response(new_socket, "Invalid SAML session id received from Fortinet server. VPN could not be established.");
 		return -1;
 	}
+
+	strncpy(id, id_start, MAX_SAML_SESSION_ID_LENGTH);
+	id[MAX_SAML_SESSION_ID_LENGTH] = 0; // Arrays in the structs are one byte extra
 
 	send_status_response(new_socket,
 	                     "SAML session id received from Fortinet server. VPN will be established...<br>\r\n"
