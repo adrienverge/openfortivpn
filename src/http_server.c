@@ -202,7 +202,7 @@ static int process_request(int new_socket, char *id)
 	// Check the id before it is copied: a rejected id must never be left in
 	// the configuration, where a later check for "an id was received" finds it.
 	for (int i = 0; i < id_length; i++) {
-		if (isalnum((unsigned char)id_start[i]) || id_start[i] == '-')
+		if (isalnum(id_start[i]) || id_start[i] == '-')
 			continue;
 		log_error("Invalid id format\n");
 		send_status_response(new_socket, "Invalid SAML session id received from Fortinet server. VPN could not be established.");
