@@ -994,6 +994,17 @@ static int pem_passphrase_cb(char *buf, int size, int rwflag, void *u)
 }
 
 /*
+ * Whether the string is a literal IPv4 or IPv6 address.
+ */
+static int is_ip_literal(const char *host)
+{
+	unsigned char buf[sizeof(struct in6_addr)];
+
+	return inet_pton(AF_INET, host, buf) == 1 ||
+	       inet_pton(AF_INET6, host, buf) == 1;
+}
+
+/*
  * Connects to the gateway and initiate a TLS session.
  */
 int ssl_connect(struct tunnel *tunnel)
@@ -1304,15 +1315,21 @@ int ssl_connect(struct tunnel *tunnel)
 	SSL_set_mode(tunnel->ssl_handle, SSL_MODE_AUTO_RETRY);
 
 
-	// Set SNI for the session
+	// Set SNI for the session (RFC 6066 section 3: literal IP addresses
+	// are not permitted, and "none" explicitly omits the extension)
 	const char *sni = tunnel->config->sni[0] ? tunnel->config->sni :
 	                  tunnel->config->gateway_host;
-	if (SSL_set_tlsext_host_name(tunnel->ssl_handle, sni) != 1)
+	if (strcmp(sni, "none") == 0) {
+		log_debug("SNI disabled, not sending server name\n");
+	} else if (!tunnel->config->sni[0] && is_ip_literal(sni)) {
+		log_debug("Gateway is an IP address, not sending SNI\n");
+	} else if (SSL_set_tlsext_host_name(tunnel->ssl_handle, sni) != 1) {
 		log_warn("SSL_set_tlsext_host_name('%s'): %s\n",
 		         sni,
 		         ERR_error_string(ERR_peek_last_error(), NULL));
-	else
+	} else {
 		log_debug("Set SNI for TLS handshake: %s\n", sni);
+	}
 
 	// Initiate SSL handshake
 	if (SSL_connect(tunnel->ssl_handle) != 1) {
