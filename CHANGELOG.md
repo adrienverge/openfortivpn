@@ -14,6 +14,10 @@ Releases
 This high level changelog is usually updated when a release is tagged.
 On the master branch there may be changes that are not (yet) described here.
 
+### Unreleased
+
+* [-] TLS: do not send an IP address as SNI (RFC 6066), allow `--sni none` to omit it
+
 ### 1.24.2
 
 * [+] Use gateway response to determine authentication status
