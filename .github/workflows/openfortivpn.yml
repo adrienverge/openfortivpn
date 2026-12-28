@@ -54,3 +54,29 @@ jobs:
           export PKG_CONFIG_PATH="$HOME/.openfortivpn-deps/lib/pkgconfig"
           ./configure --prefix=/usr --sysconfdir=/etc
           make
+
+  gateway:
+    name: Mock Gateway
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Install Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y autoconf automake libssl-dev pkg-config ppp
+          sudo modprobe ppp_async || {
+            sudo apt-get install -y "linux-modules-extra-$(uname -r)"
+            sudo modprobe ppp_async
+          }
+
+      - name: Build
+        run: |
+          ./autogen.sh
+          ./configure --prefix=/usr --sysconfdir=/etc
+          make CFLAGS="-g -O1 -fsanitize=address,undefined"
+
+      - name: Test
+        run: sudo python3 tests/gateway/test_openfortivpn.py ./openfortivpn
