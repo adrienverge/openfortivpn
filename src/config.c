@@ -368,7 +368,7 @@ int load_config(struct vpn_config *cfg, const char *filename)
 			}
 			cfg->pppd_accept_remote = pppd_accept_remote;
 #else
-		} else if (strcmp(key, "pppd") == 0) {
+		} else if (strncmp(key, "pppd-", 5) == 0) {
 			log_warn("Ignoring pppd option \"%s\" in the config file.\n",
 			         key);
 #endif
