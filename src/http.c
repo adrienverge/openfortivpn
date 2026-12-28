@@ -763,7 +763,11 @@ int auth_log_in(struct tunnel *tunnel)
 	if (strncmp(res, "HTTP/1.1 401 Authorization Required\r\n", 37) == 0) {
 		delay_otp(tunnel);
 
-		ret = try_otp_auth(tunnel, res, &res, &response_size);
+		char *form = res;
+
+		res = NULL;
+		ret = try_otp_auth(tunnel, form, &res, &response_size);
+		free(form);
 		if (ret != 1)
 			goto end;
 	}
@@ -828,7 +832,8 @@ int auth_log_in(struct tunnel *tunnel)
 
 				if (cfg->otp[0] == '\0') {
 					log_error("No token specified\n");
-					return 0;
+					ret = 0;
+					goto end;
 				}
 			}
 
@@ -844,6 +849,8 @@ int auth_log_in(struct tunnel *tunnel)
 		         tokenparams);
 
 		delay_otp(tunnel);
+		free(res);
+		res = NULL;
 		ret = http_request(tunnel, "POST", "/remote/logincheck",
 		                   data, &res, &response_size);
 		if (ret != 1)
@@ -868,6 +875,8 @@ int auth_log_in(struct tunnel *tunnel)
 		snprintf(data, sizeof(data), "hostcheck=%s&check_virtual_desktop=%s",
 		         tunnel->config->hostcheck,
 		         tunnel->config->check_virtual_desktop);
+		free(res);
+		res = NULL;
 		ret = http_request(tunnel, "POST", action_url,
 		                   data, &res, &response_size);
 	}
