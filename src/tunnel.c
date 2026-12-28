@@ -920,7 +920,7 @@ static int ssl_verify_cert(struct tunnel *tunnel)
 		for (char *line = strtok_r(subject, "/", &saveptr); line != NULL;
 		     line = strtok_r(NULL, "/", &saveptr))
 			log_error("        %s\n", line);
-		free(subject);
+		OPENSSL_free(subject);
 	}
 	log_error("    issuer:\n");
 	issuer = X509_NAME_oneline(X509_get_issuer_name(cert), NULL, 0);
@@ -928,7 +928,7 @@ static int ssl_verify_cert(struct tunnel *tunnel)
 		for (char *line = strtok_r(issuer, "/", &saveptr); line != NULL;
 		     line = strtok_r(NULL, "/", &saveptr))
 			log_error("        %s\n", line);
-		free(issuer);
+		OPENSSL_free(issuer);
 	}
 	log_error("    sha256 digest:\n");
 	log_error("        %s\n", digest_str);
