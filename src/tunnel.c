@@ -1462,6 +1462,8 @@ err_tunnel:
 
 	// explicitly free the buffer allocated for split routes of the ipv4 configuration
 	if (tunnel.ipv4.split_rt != NULL) {
+		for (int i = 0; i < tunnel.ipv4.split_routes; i++)
+			free(route_iface(&tunnel.ipv4.split_rt[i]));
 		free(tunnel.ipv4.split_rt);
 		tunnel.ipv4.split_rt = NULL;
 	}
