@@ -55,7 +55,7 @@
 void url_encode(char *dest, const char *str)
 {
 	while (*str != '\0') {
-		if (isalnum(*str) || *str == '-' || *str == '_' ||
+		if (isalnum((unsigned char)*str) || *str == '-' || *str == '_' ||
 		    *str == '.' || *str == '~') {
 			*dest++ = *str;
 		} else {
