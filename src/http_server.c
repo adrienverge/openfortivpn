@@ -92,7 +92,7 @@ static void send_status_response(int socket, const char *userMessage)
 {
 	static const char replyHeader[] = "HTTP/1.1 200 OK\r\n"
 	                                  "Content-Type: text/html\r\n"
-	                                  "Content-Length: %lu\r\n"
+	                                  "Content-Length: %zu\r\n"
 	                                  "Connection: close\r\n"
 	                                  "\r\n";
 

@@ -53,7 +53,7 @@ static char *uri_escape(const char *string)
 			}
 			escaped = tmp;
 		}
-		if (isalnum(*string) || *string == '-' || *string == '_' ||
+		if (isalnum((unsigned char)*string) || *string == '-' || *string == '_' ||
 		    *string == '.' || *string == '~')
 			escaped[real_len++] = *string;
 		else
@@ -79,8 +79,8 @@ static char *uri_unescape(const char *string)
 		return NULL;
 
 	while (string[i]) {
-		if (string[i] == '%' && isxdigit(string[i + 1])
-		    && isxdigit(string[i + 2])) {
+		if (string[i] == '%' && isxdigit((unsigned char)string[i + 1])
+		    && isxdigit((unsigned char)string[i + 2])) {
 			sscanf(&string[i + 1], "%02hhx",
 			       (unsigned char *)&unescaped[real_len]);
 			i += 3;
